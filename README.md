@@ -76,13 +76,23 @@ charge = Charge.create!(
 ### Send Webhook Events
 
 **Option A: Using the script**
+
+⚠️ **Important:** Create the charge first before sending `dispute.opened` webhook!
+
 ```bash
+# 1. Create the charge first
+bin/rails runner "Charge.create!(external_id: 'chg_test_1', amount_cents: 5000, currency: 'USD')"
+
+# 2. Then send webhook
 ./scripts/post_webhook.sh dispute.opened dsp_test_1 chg_test_1
 
+# For updated/closed events, the dispute must already exist
 ./scripts/post_webhook.sh dispute.updated dsp_test_1
 
 ./scripts/post_webhook.sh dispute.closed dsp_test_1
 ```
+
+**Note:** If you send a webhook for a non-existent charge, the webhook will be accepted but the background job will fail.
 
 **Option B: Using curl directly**
 ```bash
